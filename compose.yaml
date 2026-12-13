@@ -1,0 +1,70 @@
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: al_faisal
+      POSTGRES_USER: al_faisal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run docker-start.ps1 first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/001_admins.sql:/docker-entrypoint-initdb.d/001_admins.sql:ro
+    ports:
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "al_faisal", "-d", "al_faisal"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    image: postgres:16-bookworm
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run docker-start.ps1 first}
+    volumes:
+      - ./database/002_catalog.sql:/migrations/002_catalog.sql:ro
+    command: ["psql", "-h", "db", "-U", "al_faisal", "-d", "al_faisal", "-v", "ON_ERROR_STOP=1", "-f", "/migrations/002_catalog.sql"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  seed:
+    build: .
+    command: ["node", "dist/seed-once.js"]
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: al_faisal
+      PGUSER: al_faisal
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run docker-start.ps1 first}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      OFFICE_WHATSAPP: ${OFFICE_WHATSAPP:-}
+      SEED_USERNAME: ${SEED_USERNAME:-owner}
+      OFFICE_NAME: ${OFFICE_NAME:-}
+      SEED_OFFICE_ID: ${SEED_OFFICE_ID:-}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api:
+    build: .
+    environment:
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: al_faisal
+      PGUSER: al_faisal
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run docker-start.ps1 first}
+      JWT_SECRET: ${JWT_SECRET:?Run docker-start.ps1 first}
+      PORT: "3000"
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      SUPABASE_BUCKET: ${SUPABASE_BUCKET:-property-images}
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

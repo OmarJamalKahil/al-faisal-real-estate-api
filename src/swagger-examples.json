@@ -1,0 +1,976 @@
+{
+  "POST /admins/login": {
+    "responses": {
+      "200": {
+        "access_token": "<JWT returned by login>"
+      },
+      "400": {
+        "message": [
+          "password must be longer than or equal to 1 characters",
+          "password must be a string"
+        ],
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Invalid credentials",
+        "error": "Unauthorized",
+        "statusCode": 401
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/admins/login",
+    "body": {
+      "username": "owner",
+      "password": "test-password-123"
+    },
+    "failures": {
+      "400": {
+        "path": "/admins/login",
+        "body": {
+          "username": "owner1"
+        }
+      },
+      "401": {
+        "path": "/admins/login",
+        "body": {
+          "username": "owner1",
+          "password": "incorrect"
+        }
+      },
+      "503": {
+        "path": "/admins/login",
+        "body": {
+          "username": "owner",
+          "password": "test-password-123"
+        }
+      }
+    }
+  },
+  "GET /offices": {
+    "responses": {
+      "200": [
+        {
+          "id": "1",
+          "name": "A",
+          "address": null,
+          "whatsapp_number": "12345678"
+        },
+        {
+          "id": "2",
+          "name": "B",
+          "address": null,
+          "whatsapp_number": "23456789"
+        }
+      ],
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/offices",
+    "failures": {
+      "503": {
+        "path": "/offices"
+      }
+    }
+  },
+  "GET /": {
+    "responses": {
+      "200": "Hello World!"
+    },
+    "request": "/"
+  },
+  "GET /admins/me": {
+    "responses": {
+      "200": {
+        "id": "1",
+        "office_id": "1",
+        "username": "owner"
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/admins/me",
+    "failures": {
+      "401": {
+        "path": "/admins/me"
+      },
+      "503": {
+        "path": "/admins/me"
+      }
+    }
+  },
+  "PATCH /admins/me": {
+    "responses": {
+      "200": {
+        "id": "1",
+        "office_id": "1",
+        "username": "owner1"
+      },
+      "400": {
+        "message": [
+          "username must match /^\\S+$/ regular expression"
+        ],
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "409": {
+        "message": "Username already exists",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/admins/me",
+    "body": {
+      "username": "owner1"
+    },
+    "failures": {
+      "400": {
+        "path": "/admins/me",
+        "body": {
+          "username": " "
+        }
+      },
+      "401": {
+        "path": "/admins/me"
+      },
+      "409": {
+        "path": "/admins/me",
+        "body": {
+          "username": "other"
+        }
+      },
+      "503": {
+        "path": "/admins/me"
+      }
+    }
+  },
+  "PATCH /admins/me/password": {
+    "responses": {
+      "204": "",
+      "400": {
+        "message": [
+          "newPassword must be longer than or equal to 12 characters"
+        ],
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Invalid current password",
+        "error": "Unauthorized",
+        "statusCode": 401
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/admins/me/password",
+        "body": {
+          "currentPassword": "a",
+          "newPassword": "b"
+        }
+      },
+      "401": {
+        "path": "/admins/me/password",
+        "body": {
+          "currentPassword": "incorrect",
+          "newPassword": "another-password"
+        }
+      },
+      "503": {
+        "path": "/admins/me/password"
+      }
+    },
+    "request": "/admins/me/password",
+    "body": {
+      "currentPassword": "test-password-123",
+      "newPassword": "changed-password-123"
+    }
+  },
+  "GET /offices/{id}": {
+    "responses": {
+      "200": {
+        "id": "1",
+        "name": "A",
+        "address": "Damascus",
+        "whatsapp_number": "12345678"
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "404": {
+        "path": "/offices/999"
+      },
+      "503": {
+        "path": "/offices/1"
+      }
+    },
+    "request": "/offices/1"
+  },
+  "PATCH /offices/me": {
+    "responses": {
+      "200": {
+        "id": "1",
+        "name": "A",
+        "address": "Damascus",
+        "whatsapp_number": "12345678"
+      },
+      "400": {
+        "message": "data.whatsapp_number should match pattern \"^\\+?[0-9]{7,15}$\"",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/offices/me",
+        "body": {
+          "whatsapp_number": "abc"
+        }
+      },
+      "401": {
+        "path": "/offices/me"
+      },
+      "503": {
+        "path": "/offices/me"
+      }
+    },
+    "request": "/offices/me",
+    "body": {
+      "address": "Damascus"
+    }
+  },
+  "POST /areas": {
+    "responses": {
+      "201": {
+        "id": "1",
+        "name": "Centre"
+      },
+      "400": {
+        "message": "data.name should match pattern \"\\S\"",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "409": {
+        "message": "Duplicate value or conflicting reference",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/areas",
+        "body": {
+          "name": ""
+        }
+      },
+      "401": {
+        "path": "/areas",
+        "body": {
+          "name": "Centre"
+        }
+      },
+      "409": {
+        "path": "/areas",
+        "body": {
+          "name": "Central"
+        }
+      },
+      "503": {
+        "path": "/areas"
+      }
+    },
+    "request": "/areas",
+    "body": {
+      "name": "Centre"
+    }
+  },
+  "PATCH /areas/{id}": {
+    "responses": {
+      "200": {
+        "id": "1",
+        "name": "Central"
+      },
+      "400": {
+        "message": "data should have required property 'name'",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "409": {
+        "message": "Duplicate value or conflicting reference",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/areas/1",
+    "body": {
+      "name": "Central"
+    },
+    "failures": {
+      "400": {
+        "path": "/areas/1",
+        "body": {}
+      },
+      "401": {
+        "path": "/areas/1"
+      },
+      "404": {
+        "path": "/areas/999",
+        "body": {
+          "name": "Unused"
+        }
+      },
+      "409": {
+        "path": "/areas/1",
+        "body": {
+          "name": "Other region"
+        }
+      },
+      "503": {
+        "path": "/areas/1"
+      }
+    }
+  },
+  "DELETE /areas/{id}": {
+    "responses": {
+      "204": "",
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "409": {
+        "message": "Duplicate value or conflicting reference",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "401": {
+        "path": "/areas/1"
+      },
+      "404": {
+        "path": "/areas/999"
+      },
+      "409": {
+        "path": "/areas/1"
+      },
+      "503": {
+        "path": "/areas/1"
+      }
+    },
+    "request": "/areas/1"
+  },
+  "GET /properties": {
+    "responses": {
+      "200": [
+        {
+          "id": "2",
+          "created_by": "1",
+          "area_id": "1",
+          "title": "Garden home",
+          "description": "Sunny",
+          "offer_type": "sale",
+          "property_type": "house",
+          "status": "available",
+          "area_sqm": "75",
+          "room_count": null,
+          "price": "200",
+          "latitude": null,
+          "longitude": null,
+          "published_at": "2026-12-13T07:23:50.684Z",
+          "updated_at": "2026-12-13T07:23:50.684Z",
+          "area_name": "Central"
+        }
+      ],
+      "400": {
+        "message": "data.limit should match pattern \"^([1-9][0-9]?|100)$\"",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/properties?limit=0"
+      },
+      "503": {
+        "path": "/properties"
+      }
+    },
+    "request": "/properties?q=garden&min_price=100&max_price=201&area_id=1"
+  },
+  "GET /areas": {
+    "responses": {
+      "200": [
+        {
+          "id": "1",
+          "name": "Central"
+        },
+        {
+          "id": "3",
+          "name": "Other region"
+        }
+      ],
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/areas",
+    "failures": {
+      "503": {
+        "path": "/areas"
+      }
+    }
+  },
+  "POST /properties": {
+    "responses": {
+      "201": {
+        "id": "2",
+        "created_by": "1",
+        "area_id": "1",
+        "title": "Garden home",
+        "description": "Sunny",
+        "offer_type": "sale",
+        "property_type": "house",
+        "status": "available",
+        "area_sqm": "75",
+        "room_count": null,
+        "price": "200",
+        "latitude": null,
+        "longitude": null,
+        "published_at": "2026-12-13T07:23:50.684Z",
+        "updated_at": "2026-12-13T07:23:50.684Z"
+      },
+      "400": {
+        "message": "data should NOT have additional properties",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "409": {
+        "message": "Duplicate value or conflicting reference",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/properties",
+        "body": {
+          "title": "Garden home",
+          "description": "Sunny",
+          "area_id": "1",
+          "price": 200,
+          "area_sqm": 75,
+          "offer_type": "sale",
+          "property_type": "house",
+          "created_by": "2"
+        }
+      },
+      "401": {
+        "path": "/properties"
+      },
+      "409": {
+        "path": "/properties",
+        "body": {
+          "title": "Garden home",
+          "description": "Sunny",
+          "area_id": "999",
+          "price": 200,
+          "area_sqm": 75,
+          "offer_type": "sale",
+          "property_type": "house"
+        }
+      },
+      "503": {
+        "path": "/properties"
+      }
+    },
+    "request": "/properties",
+    "body": {
+      "title": "Garden home",
+      "description": "Sunny",
+      "area_id": "1",
+      "price": 200,
+      "area_sqm": 75,
+      "offer_type": "sale",
+      "property_type": "house"
+    }
+  },
+  "PATCH /properties/{id}": {
+    "responses": {
+      "200": {
+        "id": "2",
+        "created_by": "1",
+        "area_id": "1",
+        "title": "Garden home",
+        "description": "Sunny",
+        "offer_type": "sale",
+        "property_type": "house",
+        "status": "reserved",
+        "area_sqm": "75",
+        "room_count": null,
+        "price": "200",
+        "latitude": null,
+        "longitude": null,
+        "published_at": "2026-12-13T07:23:50.684Z",
+        "updated_at": "2026-12-13T07:23:51.071Z"
+      },
+      "400": {
+        "message": "data should NOT have fewer than 1 properties",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "409": {
+        "message": "Duplicate value or conflicting reference",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/properties/2",
+        "body": {}
+      },
+      "401": {
+        "path": "/properties/1"
+      },
+      "404": {
+        "path": "/properties/2",
+        "body": {
+          "status": "reserved"
+        }
+      },
+      "409": {
+        "path": "/properties/2",
+        "body": {
+          "area_id": "999"
+        }
+      },
+      "503": {
+        "path": "/properties/1"
+      }
+    },
+    "request": "/properties/2",
+    "body": {
+      "status": "reserved"
+    }
+  },
+  "GET /properties/{id}/views": {
+    "responses": {
+      "200": {
+        "property_id": "2",
+        "total": "5",
+        "daily": [
+          {
+            "date": "2026-12-13",
+            "count": "5"
+          }
+        ]
+      },
+      "400": {
+        "message": "Invalid date range",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/properties/2/views?from=2026-03-10&to=2026-03-01"
+      },
+      "401": {
+        "path": "/properties/1/views"
+      },
+      "404": {
+        "path": "/properties/2/views"
+      },
+      "503": {
+        "path": "/properties/1/views"
+      }
+    },
+    "request": "/properties/2/views"
+  },
+  "GET /properties/{id}/images": {
+    "responses": {
+      "200": [
+        {
+          "id": "1",
+          "property_id": "2",
+          "storage_path": "2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png",
+          "sort_order": 2,
+          "url": "http://127.0.0.1:55426/storage/v1/object/public/property-images/2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png"
+        }
+      ],
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "404": {
+        "path": "/properties/999/images"
+      },
+      "503": {
+        "path": "/properties/1/images"
+      }
+    },
+    "request": "/properties/2/images"
+  },
+  "GET /properties/{id}": {
+    "responses": {
+      "200": {
+        "id": "2",
+        "created_by": "1",
+        "area_id": "1",
+        "title": "Garden home",
+        "description": "Sunny",
+        "offer_type": "sale",
+        "property_type": "house",
+        "status": "reserved",
+        "area_sqm": "75",
+        "room_count": null,
+        "price": "200",
+        "latitude": null,
+        "longitude": null,
+        "published_at": "2026-12-13T07:23:50.684Z",
+        "updated_at": "2026-12-13T07:23:51.071Z",
+        "area_name": "Central",
+        "office_name": "A",
+        "whatsapp_number": "12345678"
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/properties/2",
+    "failures": {
+      "404": {
+        "path": "/properties/2"
+      },
+      "503": {
+        "path": "/properties/1"
+      }
+    }
+  },
+  "POST /properties/{id}/images": {
+    "responses": {
+      "201": {
+        "id": "1",
+        "property_id": "2",
+        "storage_path": "2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png",
+        "sort_order": 0,
+        "url": "http://127.0.0.1:55426/storage/v1/object/public/property-images/2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png"
+      },
+      "400": {
+        "message": "Image file required",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "413": {
+        "message": "File too large",
+        "error": "Payload Too Large",
+        "statusCode": 413
+      },
+      "502": {
+        "message": "Storage request failed",
+        "error": "Bad Gateway",
+        "statusCode": 502
+      },
+      "503": {
+        "message": "Configure Supabase Storage",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/properties/2/images",
+    "body": {
+      "file": "image.png"
+    },
+    "failures": {
+      "400": {
+        "path": "/properties/2/images"
+      },
+      "401": {
+        "path": "/properties/1/images"
+      },
+      "404": {
+        "path": "/properties/999/images",
+        "body": {
+          "file": "image.png"
+        }
+      },
+      "413": {
+        "path": "/properties/2/images",
+        "body": {
+          "file": "image.png"
+        }
+      },
+      "502": {
+        "path": "/properties/2/images",
+        "body": {
+          "file": "image.png"
+        }
+      },
+      "503": {
+        "path": "/properties/2/images",
+        "body": {
+          "file": "image.png"
+        }
+      }
+    }
+  },
+  "PATCH /properties/{id}/images/{imageId}": {
+    "responses": {
+      "200": {
+        "id": "1",
+        "property_id": "2",
+        "storage_path": "2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png",
+        "sort_order": 2
+      },
+      "400": {
+        "message": "data should have required property 'sort_order'",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "409": {
+        "message": "Duplicate value or conflicting reference",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/properties/2/images/1",
+        "body": {}
+      },
+      "401": {
+        "path": "/properties/1/images/1"
+      },
+      "404": {
+        "path": "/properties/2/images/999",
+        "body": {
+          "sort_order": 2
+        }
+      },
+      "409": {
+        "path": "/properties/2/images/2",
+        "body": {
+          "sort_order": 0
+        }
+      },
+      "503": {
+        "path": "/properties/1/images/1"
+      }
+    },
+    "request": "/properties/2/images/1",
+    "body": {
+      "sort_order": 2
+    }
+  },
+  "DELETE /properties/{id}/images/{imageId}": {
+    "responses": {
+      "204": "",
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "401": {
+        "path": "/properties/1/images/1"
+      },
+      "404": {
+        "path": "/properties/2/images/999"
+      },
+      "503": {
+        "path": "/properties/1/images/1"
+      }
+    },
+    "request": "/properties/2/images/2"
+  },
+  "DELETE /properties/{id}": {
+    "responses": {
+      "204": "",
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/properties/2",
+    "failures": {
+      "401": {
+        "path": "/properties/1"
+      },
+      "404": {
+        "path": "/properties/2"
+      },
+      "503": {
+        "path": "/properties/1"
+      }
+    }
+  }
+}
