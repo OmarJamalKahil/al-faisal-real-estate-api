@@ -1,7 +1,6 @@
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
-$previousPassword = $env:ADMIN_PASSWORD
-$previousPhone = $env:OFFICE_WHATSAPP
+$previousPassword = $env:PLATFORM_ADMIN_PASSWORD
 try {
     if (-not (Test-Path -LiteralPath '.env')) {
         $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
@@ -24,24 +23,21 @@ try {
     $hasHistory = docker compose exec -T db psql -U al_faisal -d al_faisal -Atqc "SELECT to_regclass('seed_history') IS NOT NULL"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     $initialized = 'false'
-    if ($hasHistory.Trim() -eq 't') { $initialized = "EXISTS (SELECT 1 FROM seed_history WHERE name='initial-office-v1')" }
-    $state = docker compose exec -T db psql -U al_faisal -d al_faisal -Atqc "SELECT CASE WHEN $initialized OR EXISTS (SELECT 1 FROM admins) THEN 'ready' WHEN EXISTS (SELECT 1 FROM offices) THEN 'account' ELSE 'office' END"
+    if ($hasHistory.Trim() -eq 't') { $initialized = "EXISTS (SELECT 1 FROM seed_history WHERE name='platform-admin-v1')" }
+    $ready = docker compose exec -T db psql -U al_faisal -d al_faisal -Atqc "SELECT $initialized"
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
-    if ($state.Trim() -ne 'ready') {
+    if ($ready.Trim() -ne 't') {
         $configuration = docker compose config --format json | ConvertFrom-Json
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
-        if (-not $configuration.services.seed.environment.ADMIN_PASSWORD) {
-            $secure = Read-Host 'Initial owner password (12-256 characters)' -AsSecureString
-            $env:ADMIN_PASSWORD = [Net.NetworkCredential]::new('', $secure).Password
+        if (-not $configuration.services.seed.environment.PLATFORM_ADMIN_PASSWORD) {
+            $secure = Read-Host 'Initial platform administrator password (12-256 characters)' -AsSecureString
+            $env:PLATFORM_ADMIN_PASSWORD = [Net.NetworkCredential]::new('', $secure).Password
         }
-        if ($state.Trim() -eq 'office' -and -not $configuration.services.seed.environment.OFFICE_WHATSAPP) {
-            $env:OFFICE_WHATSAPP = Read-Host 'Office WhatsApp number with country code'
-        }
+
     }
     docker compose up --build -d
     exit $LASTEXITCODE
 } finally {
-    $env:ADMIN_PASSWORD = $previousPassword
-    $env:OFFICE_WHATSAPP = $previousPhone
+    $env:PLATFORM_ADMIN_PASSWORD = $previousPassword
     Pop-Location
 }

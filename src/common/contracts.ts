@@ -37,6 +37,13 @@ const property = {
 const amount = { type: 'string', pattern: '^[0-9]{1,15}(\\.[0-9]{1,8})?$' };
 const date = { type: 'string', format: 'date' };
 export const schemas = {
+  NewOffice: object(
+    {
+      name: text(200),
+      whatsapp_number: { type: 'string', pattern: '^\\+?[0-9]{7,15}$' },
+    },
+    ['name', 'whatsapp_number'],
+  ),
   Office: object(
     {
       name: text(200),
@@ -58,6 +65,7 @@ export const schemas = {
   ]),
   PropertyPatch: object(property, [], 1),
   Filters: object({
+    office_id: id,
     q: text(150),
     area_id: id,
     offer_type: property.offer_type,

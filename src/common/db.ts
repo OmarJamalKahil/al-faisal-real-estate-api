@@ -43,4 +43,4 @@ export function assignments(body: Record<string, unknown>, offset: number) {
     .join(', ');
 }
 export const owned =
-  'SELECT p.id FROM properties p JOIN admins a ON a.id=p.created_by WHERE p.id=$1 AND a.office_id=$2';
+  'SELECT p.id FROM properties p WHERE p.id=$1 AND p.office_id=$2';

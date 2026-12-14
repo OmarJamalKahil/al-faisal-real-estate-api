@@ -17,7 +17,12 @@ const fields = (properties: Record<string, unknown>) => ({
   properties,
 });
 const list = (items: object) => ({ type: 'array', items });
-const admin = fields({ id, office_id: id, username: string });
+const admin = fields({
+  id,
+  office_id: { anyOf: [id, { type: 'null' }] },
+  username: string,
+  role: { type: 'string', enum: ['office', 'platform'] },
+});
 const office = fields({
   id,
   name: string,
@@ -29,6 +34,7 @@ const property = fields({
   ...schemas.Property.properties,
   id,
   created_by: id,
+  office_id: id,
   area_sqm: string,
   price: string,
   latitude: { type: ['string', 'null'] },
@@ -49,6 +55,10 @@ const outputs: Record<string, object> = {
   'GET /admins/me': admin,
   'PATCH /admins/me': admin,
   'GET /offices': list(office),
+  'POST /offices': fields({ office, username: string, password: string }),
+  'GET /properties/mine': list(
+    fields({ ...property.properties, area_name: string }),
+  ),
   'GET /offices/{id}': office,
   'PATCH /offices/me': office,
   'GET /areas': list(area),
@@ -103,6 +113,15 @@ const contracts: Record<
   'PATCH /admins/me/password': {
     summary: 'Change password and invalidate existing tokens',
     body: credentials(['currentPassword', 'newPassword']),
+  },
+  'POST /offices': {
+    summary:
+      'Platform administrator: create an office and return its initial credentials once',
+    body: schemas.NewOffice,
+  },
+  'GET /properties/mine': {
+    summary: 'Office account: list your own properties',
+    query: schemas.Filters,
   },
   'GET /offices': { summary: 'List office contact details' },
   'GET /offices/{id}': { summary: 'Read office contact details' },
@@ -220,6 +239,7 @@ export function openapi(app: INestApplication) {
           responses[code] = {
             description: (
               {
+                403: 'Insufficient permissions',
                 400: 'Invalid request',
                 401: 'Authentication failed',
                 404: 'Resource not found',

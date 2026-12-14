@@ -8,11 +8,10 @@ import {
   Patch,
   Post,
   UploadedFile,
-  UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { AdminGuard } from '../admins/admin.guard';
+import { RequireRole } from '../admins/admin.guard';
 import type { Admin } from '../admins/admins.service';
 import { Actor } from '../admins/actor.decorator';
 import { Contract, idPipe, schemas } from '../common/contracts';
@@ -24,7 +23,7 @@ export class ImagesController {
     return this.service.list(id);
   }
   @Post()
-  @UseGuards(AdminGuard)
+  @RequireRole('office')
   @UseInterceptors(
     FileInterceptor('file', {
       limits: { fileSize: 8 * 1024 * 1024, files: 1, fields: 0 },
@@ -38,7 +37,7 @@ export class ImagesController {
     return this.service.upload(id, admin, file);
   }
   @Patch(':imageId')
-  @UseGuards(AdminGuard)
+  @RequireRole('office')
   order(
     @Param('id', idPipe) id: string,
     @Param('imageId', idPipe) imageId: string,
@@ -48,7 +47,7 @@ export class ImagesController {
     return this.service.order(id, imageId, admin, body);
   }
   @Delete(':imageId')
-  @UseGuards(AdminGuard)
+  @RequireRole('office')
   @HttpCode(204)
   async remove(
     @Param('id', idPipe) id: string,

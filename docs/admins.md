@@ -1,16 +1,10 @@
-# Admin accounts
+# Accounts
 
-Install dependencies with `npm install`. Set `DATABASE_URL` to the PostgreSQL
-connection string and `JWT_SECRET` to a random secret of at least 32 bytes in
-the server environment.
+Platform administrators and office accounts both sign in via POST /admins/login and read their role from GET /admins/me. Role checks use the current database record on every authenticated request.
 
-Apply the initial schema once with `psql "$env:DATABASE_URL" -v ON_ERROR_STOP=1 -f database/001_admins.sql` in PowerShell.
-Create the office with its real name and WhatsApp number, then use its returned ID.
+The platform administrator is seeded on first startup (and once on upgrade). Set PLATFORM_ADMIN_USERNAME (default platform-admin) and a separate PLATFORM_ADMIN_PASSWORD (12-256 characters). Existing offices and accounts keep their ownership and credentials. Use the /platform page to provision offices by name and phone number. The generated password is returned once; only its salted hash is stored.
 
-```sql
-INSERT INTO offices (name, whatsapp_number)
-VALUES ('Al Faisal', '<office WhatsApp number>') RETURNING id;
-```
+The CLI below is optional for adding another office account to an existing office.
 
 In PowerShell 7, provision the owner with a password of 12–256 characters.
 Replace 1 with the office ID.

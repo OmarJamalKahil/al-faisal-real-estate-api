@@ -51,7 +51,7 @@ export class PropertiesService {
     );
   }
   create(admin: Admin, body: Record<string, unknown>) {
-    const fields = ['created_by', ...Object.keys(body)];
+    const fields = ['created_by', 'office_id', ...Object.keys(body)];
     const params = fields.map((_, i) => '$' + (i + 1));
     return this.db.one(
       'INSERT INTO properties(' +
@@ -59,7 +59,7 @@ export class PropertiesService {
         ') VALUES(' +
         params.join(',') +
         ') RETURNING *',
-      [admin.id, ...Object.values(body)],
+      [admin.id, admin.office_id, ...Object.values(body)],
     );
   }
   update(id: string, admin: Admin, body: Record<string, unknown>) {

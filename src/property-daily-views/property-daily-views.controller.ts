@@ -1,11 +1,11 @@
-import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { AdminGuard } from '../admins/admin.guard';
+import { Controller, Get, Param, Query } from '@nestjs/common';
+import { RequireRole } from '../admins/admin.guard';
 import type { Admin } from '../admins/admins.service';
 import { Actor } from '../admins/actor.decorator';
 import { Contract, idPipe, schemas } from '../common/contracts';
 import { PropertyDailyViewsService } from './property-daily-views.service';
 @Controller('properties/:id/views')
-@UseGuards(AdminGuard)
+@RequireRole('office')
 export class ViewsController {
   constructor(private readonly service: PropertyDailyViewsService) {}
   @Get() async stats(

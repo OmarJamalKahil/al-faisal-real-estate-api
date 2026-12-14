@@ -207,8 +207,8 @@
                 "success": {
                   "summary": "Valid request (replace sample credentials and IDs)",
                   "value": {
-                    "username": "owner",
-                    "password": "test-password-123"
+                    "username": "seed-owner",
+                    "password": "another-test-password"
                   }
                 },
                 "error400": {
@@ -250,18 +250,33 @@
                       "pattern": "^[1-9][0-9]{0,18}$"
                     },
                     "office_id": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,18}$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{0,18}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "username": {
                       "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "office",
+                        "platform"
+                      ]
                     }
                   }
                 },
                 "example": {
                   "id": "1",
-                  "office_id": "1",
-                  "username": "owner"
+                  "office_id": null,
+                  "username": "seed-owner",
+                  "role": "platform"
                 }
               }
             }
@@ -373,18 +388,33 @@
                       "pattern": "^[1-9][0-9]{0,18}$"
                     },
                     "office_id": {
-                      "type": "string",
-                      "pattern": "^[1-9][0-9]{0,18}$"
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{0,18}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "username": {
                       "type": "string"
+                    },
+                    "role": {
+                      "type": "string",
+                      "enum": [
+                        "office",
+                        "platform"
+                      ]
                     }
                   }
                 },
                 "example": {
-                  "id": "1",
+                  "id": "4",
                   "office_id": "1",
-                  "username": "owner1"
+                  "username": "owner1",
+                  "role": "office"
                 }
               }
             }
@@ -775,6 +805,320 @@
       }
     },
     "/offices": {
+      "post": {
+        "tags": [
+          "offices"
+        ],
+        "summary": "Platform administrator: create an office and return its initial credentials once",
+        "description": "Example: `POST /offices`",
+        "operationId": "OfficesController_create",
+        "parameters": [],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "office": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]{0,18}$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "address": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "whatsapp_number": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "username": {
+                      "type": "string"
+                    },
+                    "password": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "office": {
+                    "id": "1",
+                    "name": "A",
+                    "address": null,
+                    "whatsapp_number": "+963900000001"
+                  },
+                  "username": "963900000001",
+                  "password": "<generated office password>"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "data.whatsapp_number should match pattern \"^\\+?[0-9]{7,15}$\"",
+                  "error": "Bad Request",
+                  "statusCode": 400
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Insufficient permissions",
+                  "error": "Forbidden",
+                  "statusCode": 403
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting data",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Office phone already in use",
+                  "error": "Conflict",
+                  "statusCode": 409
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Database unavailable. Check connection settings and migrations.",
+                  "error": "Service Unavailable",
+                  "statusCode": 503
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 200
+                  },
+                  "whatsapp_number": {
+                    "type": "string",
+                    "pattern": "^\\+?[0-9]{7,15}$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "whatsapp_number"
+                ],
+                "minProperties": 0,
+                "additionalProperties": false
+              },
+              "examples": {
+                "success": {
+                  "summary": "Valid request (replace sample credentials and IDs)",
+                  "value": {
+                    "name": "A",
+                    "whatsapp_number": "+963900000001"
+                  }
+                },
+                "error400": {
+                  "summary": "Example returning HTTP 400",
+                  "value": {
+                    "name": "Bad",
+                    "whatsapp_number": "x"
+                  }
+                },
+                "error409": {
+                  "summary": "Example returning HTTP 409",
+                  "value": {
+                    "name": "duplicate",
+                    "whatsapp_number": "963900000001"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "tags": [
           "offices"
@@ -818,13 +1162,13 @@
                     "id": "1",
                     "name": "A",
                     "address": null,
-                    "whatsapp_number": "12345678"
+                    "whatsapp_number": "+963900000001"
                   },
                   {
                     "id": "2",
                     "name": "B",
                     "address": null,
-                    "whatsapp_number": "23456789"
+                    "whatsapp_number": "+963900000002"
                   }
                 ]
               }
@@ -924,7 +1268,7 @@
                   "id": "1",
                   "name": "A",
                   "address": "Damascus",
-                  "whatsapp_number": "12345678"
+                  "whatsapp_number": "+963900000001"
                 }
               }
             }
@@ -1055,7 +1399,7 @@
                   "id": "1",
                   "name": "A",
                   "address": "Damascus",
-                  "whatsapp_number": "12345678"
+                  "whatsapp_number": "+963900000001"
                 }
               }
             }
@@ -1107,6 +1451,46 @@
                 "example": {
                   "message": "Unauthorized",
                   "statusCode": 401
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Insufficient permissions",
+                  "error": "Forbidden",
+                  "statusCode": 403
                 },
                 "schema": {
                   "type": "object",
@@ -1264,11 +1648,11 @@
                 },
                 "example": [
                   {
-                    "id": "1",
+                    "id": "3",
                     "name": "Central"
                   },
                   {
-                    "id": "3",
+                    "id": "5",
                     "name": "Other region"
                   }
                 ]
@@ -1348,7 +1732,7 @@
                   }
                 },
                 "example": {
-                  "id": "1",
+                  "id": "3",
                   "name": "Centre"
                 }
               }
@@ -1401,6 +1785,46 @@
                 "example": {
                   "message": "Unauthorized",
                   "statusCode": 401
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Insufficient permissions",
+                  "error": "Forbidden",
+                  "statusCode": 403
                 },
                 "schema": {
                   "type": "object",
@@ -1564,7 +1988,7 @@
           "areas"
         ],
         "summary": "Rename an area",
-        "description": "Example: `PATCH /areas/1`",
+        "description": "Example: `PATCH /areas/3`",
         "operationId": "AreasController_rename",
         "parameters": [
           {
@@ -1601,7 +2025,7 @@
                   }
                 },
                 "example": {
-                  "id": "1",
+                  "id": "3",
                   "name": "Central"
                 }
               }
@@ -1852,7 +2276,7 @@
           "areas"
         ],
         "summary": "Delete an unused area",
-        "description": "Example: `DELETE /areas/1`",
+        "description": "Example: `DELETE /areas/3`",
         "operationId": "AreasController_remove",
         "parameters": [
           {
@@ -2042,9 +2466,17 @@
           "properties"
         ],
         "summary": "Search and filter listings",
-        "description": "Example: `GET /properties?q=garden&min_price=100&max_price=201&area_id=1`",
+        "description": "Example: `GET /properties?q=garden&min_price=100&max_price=201&area_id=3`",
         "operationId": "PropertiesController_list",
         "parameters": [
+          {
+            "name": "office_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
           {
             "name": "q",
             "in": "query",
@@ -2222,6 +2654,10 @@
                         "type": "string",
                         "pattern": "^[1-9][0-9]{0,18}$"
                       },
+                      "office_id": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      },
                       "published_at": {
                         "type": "string",
                         "format": "date-time"
@@ -2239,8 +2675,8 @@
                 "example": [
                   {
                     "id": "2",
-                    "created_by": "1",
-                    "area_id": "1",
+                    "created_by": "4",
+                    "area_id": "3",
                     "title": "Garden home",
                     "description": "Sunny",
                     "offer_type": "sale",
@@ -2251,8 +2687,9 @@
                     "price": "200",
                     "latitude": null,
                     "longitude": null,
-                    "published_at": "2026-12-13T07:23:50.684Z",
-                    "updated_at": "2026-12-13T07:23:50.684Z",
+                    "published_at": "2026-12-13T08:40:44.206Z",
+                    "updated_at": "2026-12-13T08:40:44.206Z",
+                    "office_id": "1",
                     "area_name": "Central"
                   }
                 ]
@@ -2440,6 +2877,10 @@
                       "type": "string",
                       "pattern": "^[1-9][0-9]{0,18}$"
                     },
+                    "office_id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    },
                     "published_at": {
                       "type": "string",
                       "format": "date-time"
@@ -2452,8 +2893,8 @@
                 },
                 "example": {
                   "id": "2",
-                  "created_by": "1",
-                  "area_id": "1",
+                  "created_by": "4",
+                  "area_id": "3",
                   "title": "Garden home",
                   "description": "Sunny",
                   "offer_type": "sale",
@@ -2464,8 +2905,9 @@
                   "price": "200",
                   "latitude": null,
                   "longitude": null,
-                  "published_at": "2026-12-13T07:23:50.684Z",
-                  "updated_at": "2026-12-13T07:23:50.684Z"
+                  "published_at": "2026-12-13T08:40:44.206Z",
+                  "updated_at": "2026-12-13T08:40:44.206Z",
+                  "office_id": "1"
                 }
               }
             }
@@ -2517,6 +2959,46 @@
                 "example": {
                   "message": "Unauthorized",
                   "statusCode": 401
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Insufficient permissions",
+                  "error": "Forbidden",
+                  "statusCode": 403
                 },
                 "schema": {
                   "type": "object",
@@ -2740,7 +3222,7 @@
                   "value": {
                     "title": "Garden home",
                     "description": "Sunny",
-                    "area_id": "1",
+                    "area_id": "3",
                     "price": 200,
                     "area_sqm": 75,
                     "offer_type": "sale",
@@ -2752,7 +3234,7 @@
                   "value": {
                     "title": "Garden home",
                     "description": "Sunny",
-                    "area_id": "1",
+                    "area_id": "3",
                     "price": 200,
                     "area_sqm": 75,
                     "offer_type": "sale",
@@ -2771,6 +3253,368 @@
                     "offer_type": "sale",
                     "property_type": "house"
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/properties/mine": {
+      "get": {
+        "tags": [
+          "properties"
+        ],
+        "summary": "Office account: list your own properties",
+        "description": "Example: `GET /properties/mine?office_id=2`",
+        "operationId": "PropertiesController_mine",
+        "parameters": [
+          {
+            "name": "office_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "area_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "offer_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "sale",
+                "rent",
+                "finishing",
+                "investment"
+              ]
+            }
+          },
+          {
+            "name": "property_type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "house",
+                "shop",
+                "land"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "available",
+                "reserved",
+                "sold",
+                "rented"
+              ]
+            }
+          },
+          {
+            "name": "min_price",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,15}(\\.[0-9]{1,8})?$"
+            }
+          },
+          {
+            "name": "max_price",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,15}(\\.[0-9]{1,8})?$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^([1-9][0-9]?|100)$"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,8}$"
+            }
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 250
+                      },
+                      "description": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 12000
+                      },
+                      "area_id": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      },
+                      "offer_type": {
+                        "type": "string",
+                        "enum": [
+                          "sale",
+                          "rent",
+                          "finishing",
+                          "investment"
+                        ]
+                      },
+                      "property_type": {
+                        "type": "string",
+                        "enum": [
+                          "house",
+                          "shop",
+                          "land"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "available",
+                          "reserved",
+                          "sold",
+                          "rented"
+                        ]
+                      },
+                      "area_sqm": {
+                        "type": "string"
+                      },
+                      "price": {
+                        "type": "string"
+                      },
+                      "room_count": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 2147483647
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "latitude": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "longitude": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      },
+                      "created_by": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      },
+                      "office_id": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,18}$"
+                      },
+                      "published_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "area_name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "id": "2",
+                    "created_by": "4",
+                    "area_id": "3",
+                    "title": "Garden home",
+                    "description": "Sunny",
+                    "offer_type": "sale",
+                    "property_type": "house",
+                    "status": "available",
+                    "area_sqm": "75",
+                    "room_count": null,
+                    "price": "200",
+                    "latitude": null,
+                    "longitude": null,
+                    "published_at": "2026-12-13T08:40:44.206Z",
+                    "updated_at": "2026-12-13T08:40:44.206Z",
+                    "office_id": "1",
+                    "area_name": "Central"
+                  }
+                ]
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication failed",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Unauthorized",
+                  "statusCode": 401
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Insufficient permissions",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Insufficient permissions",
+                  "error": "Forbidden",
+                  "statusCode": 403
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service unavailable",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Database unavailable. Check connection settings and migrations.",
+                  "error": "Service Unavailable",
+                  "statusCode": 503
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message"
+                  ]
                 }
               }
             }
@@ -2885,6 +3729,10 @@
                       "type": "string",
                       "pattern": "^[1-9][0-9]{0,18}$"
                     },
+                    "office_id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    },
                     "published_at": {
                       "type": "string",
                       "format": "date-time"
@@ -2906,8 +3754,8 @@
                 },
                 "example": {
                   "id": "2",
-                  "created_by": "1",
-                  "area_id": "1",
+                  "created_by": "4",
+                  "area_id": "3",
                   "title": "Garden home",
                   "description": "Sunny",
                   "offer_type": "sale",
@@ -2918,11 +3766,12 @@
                   "price": "200",
                   "latitude": null,
                   "longitude": null,
-                  "published_at": "2026-12-13T07:23:50.684Z",
-                  "updated_at": "2026-12-13T07:23:51.071Z",
+                  "published_at": "2026-12-13T08:40:44.206Z",
+                  "updated_at": "2026-12-13T08:40:44.717Z",
+                  "office_id": "1",
                   "area_name": "Central",
                   "office_name": "A",
-                  "whatsapp_number": "12345678"
+                  "whatsapp_number": "+963900000001"
                 }
               }
             }
@@ -3118,6 +3967,10 @@
                       "type": "string",
                       "pattern": "^[1-9][0-9]{0,18}$"
                     },
+                    "office_id": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    },
                     "published_at": {
                       "type": "string",
                       "format": "date-time"
@@ -3130,8 +3983,8 @@
                 },
                 "example": {
                   "id": "2",
-                  "created_by": "1",
-                  "area_id": "1",
+                  "created_by": "4",
+                  "area_id": "3",
                   "title": "Garden home",
                   "description": "Sunny",
                   "offer_type": "sale",
@@ -3142,8 +3995,9 @@
                   "price": "200",
                   "latitude": null,
                   "longitude": null,
-                  "published_at": "2026-12-13T07:23:50.684Z",
-                  "updated_at": "2026-12-13T07:23:51.071Z"
+                  "published_at": "2026-12-13T08:40:44.206Z",
+                  "updated_at": "2026-12-13T08:40:44.717Z",
+                  "office_id": "1"
                 }
               }
             }
@@ -3470,7 +4324,7 @@
           "properties"
         ],
         "summary": "Delete your office listing and related records",
-        "description": "Example: `DELETE /properties/2`",
+        "description": "Example: `DELETE /properties/3`",
         "operationId": "PropertiesController_remove",
         "parameters": [
           {
@@ -3669,9 +4523,9 @@
                   {
                     "id": "1",
                     "property_id": "2",
-                    "storage_path": "2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png",
+                    "storage_path": "2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png",
                     "sort_order": 2,
-                    "url": "http://127.0.0.1:55426/storage/v1/object/public/property-images/2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png"
+                    "url": "http://127.0.0.1:56985/storage/v1/object/public/property-images/2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png"
                   }
                 ]
               }
@@ -3812,9 +4666,9 @@
                 "example": {
                   "id": "1",
                   "property_id": "2",
-                  "storage_path": "2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png",
+                  "storage_path": "2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png",
                   "sort_order": 0,
-                  "url": "http://127.0.0.1:55426/storage/v1/object/public/property-images/2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png"
+                  "url": "http://127.0.0.1:56985/storage/v1/object/public/property-images/2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png"
                 }
               }
             }
@@ -4144,7 +4998,7 @@
                 "example": {
                   "id": "1",
                   "property_id": "2",
-                  "storage_path": "2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png",
+                  "storage_path": "2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png",
                   "sort_order": 2
                 }
               }

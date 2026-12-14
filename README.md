@@ -1,3 +1,7 @@
+# Al Faisal Real Estate API
+
+Open the platform portal at http://localhost:3000/platform after running `docker-start.ps1`. See [the Arabic API workflow](docs/api-workflow.md) for administrator and office permissions.
+
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>

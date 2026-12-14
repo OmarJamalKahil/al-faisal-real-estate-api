@@ -12,45 +12,30 @@ export async function seed() {
         'CREATE TABLE IF NOT EXISTS seed_history (name text PRIMARY KEY)',
       );
       const marker = await db.query(
-        "INSERT INTO seed_history VALUES ('initial-office-v1') ON CONFLICT DO NOTHING RETURNING name",
+        "INSERT INTO seed_history VALUES ('platform-admin-v1') ON CONFLICT DO NOTHING RETURNING name",
       );
       if (!marker.rowCount) {
         await db.query('COMMIT');
         return 'Already initialized';
       }
-      const existing = await db.query('SELECT id FROM admins LIMIT 1');
+      const existing = await db.query(
+        "SELECT id FROM admins WHERE role='platform' LIMIT 1",
+      );
       if (!existing.rowCount) {
-        const password = process.env.ADMIN_PASSWORD || '';
-        const username = process.env.SEED_USERNAME || 'owner';
+        const password = process.env.PLATFORM_ADMIN_PASSWORD || '';
+        const username =
+          process.env.PLATFORM_ADMIN_USERNAME || 'platform-admin';
         if (
           password.length < 12 ||
           password.length > 256 ||
           !/^\S{1,100}$/.test(username)
         )
           throw new Error(
-            'Provide ADMIN_PASSWORD (12–256 characters) and a valid SEED_USERNAME',
+            'Provide PLATFORM_ADMIN_PASSWORD (12-256 characters) and a valid PLATFORM_ADMIN_USERNAME',
           );
-        const offices = await db.query(
-          'SELECT id FROM offices ORDER BY id LIMIT 2',
-        );
-        let officeId = process.env.SEED_OFFICE_ID;
-        if (!officeId && offices.rows.length > 1)
-          throw new Error('Choose SEED_OFFICE_ID');
-        officeId ??= offices.rows[0]?.id;
-        if (!officeId) {
-          const phone = process.env.OFFICE_WHATSAPP || '';
-          if (!/^\+?[0-9]{7,15}$/.test(phone))
-            throw new Error('Provide OFFICE_WHATSAPP with country code');
-          officeId = (
-            await db.query(
-              'INSERT INTO offices(name,whatsapp_number) VALUES ($1,$2) RETURNING id',
-              [process.env.OFFICE_NAME || 'مكتب الفيصل للعقارات', phone],
-            )
-          ).rows[0].id;
-        }
         await db.query(
-          'INSERT INTO admins(office_id,username,password_hash) VALUES ($1,$2,$3)',
-          [officeId, username, await hashPassword(password)],
+          "INSERT INTO admins(role,office_id,username,password_hash) VALUES ('platform',NULL,$1,$2)",
+          [username, await hashPassword(password)],
         );
       }
       await db.query(
@@ -59,7 +44,7 @@ export async function seed() {
       await db.query('COMMIT');
       return existing.rowCount
         ? 'Initialized areas; existing accounts preserved'
-        : 'Created office account and initial areas';
+        : 'Created platform account and initial areas';
     } catch (error) {
       await db.query('ROLLBACK');
       throw error;

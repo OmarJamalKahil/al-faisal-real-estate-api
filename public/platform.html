@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>الفيصل | إدارة المكاتب</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f5;
+      color: #182d29;
+      font:
+        16px/1.6 Arial,
+        sans-serif;
+    }
+    header {
+      background: #173830;
+      color: white;
+      padding: 16px max(5vw, 20px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    main {
+      max-width: 880px;
+      margin: 48px auto;
+      padding: 0 20px;
+    }
+    section {
+      background: white;
+      border: 1px solid #d5dfda;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h1,
+    h2 {
+      margin: 0 0 16px;
+    }
+    label {
+      display: block;
+      margin: 10px 0;
+    }
+    input {
+      display: block;
+      width: 100%;
+      margin-top: 5px;
+      border: 1px solid #84958e;
+      border-radius: 5px;
+      padding: 10px;
+      font: inherit;
+    }
+    button {
+      background: #205942;
+      border: 0;
+      color: white;
+      border-radius: 5px;
+      padding: 9px 18px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:disabled {
+      opacity: 0.55;
+    }
+    #login {
+      max-width: 420px;
+      margin: auto;
+    }
+    output {
+      display: block;
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+    ul {
+      padding-inline-start: 24px;
+    }
+    #error {
+      color: #8e291c;
+    }
+    #credentials {
+      background: #edf5ef;
+      padding: 14px;
+      margin-top: 12px;
+    }
+  </style>
+  <header>
+    <strong>الفيصل للعقارات</strong
+    ><button id="logout" hidden>تسجيل الخروج</button>
+  </header>
+  <main>
+    <section id="login">
+      <h1>تسجيل الدخول</h1>
+      <form id="auth">
+        <label
+          >اسم المستخدم أو رقم دخول المكتب<input
+            name="username"
+            autocomplete="username"
+            required
+        /></label>
+        <label
+          >كلمة المرور<input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required /></label
+        ><button>دخول</button>
+      </form>
+    </section>
+    <section id="create" hidden>
+      <h1>إضافة مكتب</h1>
+      <form id="provision">
+        <label>اسم المكتب<input name="name" required maxlength="200" /></label>
+        <label
+          >رقم واتساب مع رمز الدولة<input
+            name="whatsapp_number"
+            type="tel"
+            dir="ltr"
+            placeholder="+963…"
+            pattern="\+?[0-9]{7,15}"
+            required /></label
+        ><button>إنشاء المكتب وحساب الدخول</button>
+      </form>
+      <output id="credentials" hidden></output>
+    </section>
+    <section id="directory" hidden>
+      <h2 id="heading"></h2>
+      <ul id="items"></ul>
+    </section>
+    <p id="error" role="alert"></p>
+  </main>
+  <script src="/platform.js" defer></script>
+</html>

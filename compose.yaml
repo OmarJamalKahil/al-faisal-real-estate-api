@@ -22,7 +22,8 @@ services:
       PGPASSWORD: ${POSTGRES_PASSWORD:?Run docker-start.ps1 first}
     volumes:
       - ./database/002_catalog.sql:/migrations/002_catalog.sql:ro
-    command: ["psql", "-h", "db", "-U", "al_faisal", "-d", "al_faisal", "-v", "ON_ERROR_STOP=1", "-f", "/migrations/002_catalog.sql"]
+      - ./database/003_platform.sql:/migrations/003_platform.sql:ro
+    command: ["psql", "-h", "db", "-U", "al_faisal", "-d", "al_faisal", "-v", "ON_ERROR_STOP=1", "-f", "/migrations/002_catalog.sql", "-f", "/migrations/003_platform.sql"]
     depends_on:
       db:
         condition: service_healthy
@@ -36,11 +37,8 @@ services:
       PGDATABASE: al_faisal
       PGUSER: al_faisal
       PGPASSWORD: ${POSTGRES_PASSWORD:?Run docker-start.ps1 first}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
-      OFFICE_WHATSAPP: ${OFFICE_WHATSAPP:-}
-      SEED_USERNAME: ${SEED_USERNAME:-owner}
-      OFFICE_NAME: ${OFFICE_NAME:-}
-      SEED_OFFICE_ID: ${SEED_OFFICE_ID:-}
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:-}
+      PLATFORM_ADMIN_USERNAME: ${PLATFORM_ADMIN_USERNAME:-platform-admin}
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -8,9 +8,8 @@ import {
   Patch,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
-import { AdminGuard } from '../admins/admin.guard';
+import { RequireRole } from '../admins/admin.guard';
 import type { Admin } from '../admins/admins.service';
 import { Actor } from '../admins/actor.decorator';
 import { Contract, idPipe, schemas } from '../common/contracts';
@@ -23,11 +22,19 @@ export class PropertiesController {
   ) {
     return this.service.list(filters);
   }
+  @Get('mine')
+  @RequireRole('office')
+  mine(
+    @Actor() admin: Admin,
+    @Query(new Contract(schemas.Filters)) filters: Record<string, string>,
+  ) {
+    return this.service.list({ ...filters, office_id: admin.office_id! });
+  }
   @Get(':id') detail(@Param('id', idPipe) id: string) {
     return this.service.detail(id);
   }
   @Post()
-  @UseGuards(AdminGuard)
+  @RequireRole('office')
   create(
     @Actor() admin: Admin,
     @Body(new Contract(schemas.Property)) body: Record<string, unknown>,
@@ -35,7 +42,7 @@ export class PropertiesController {
     return this.service.create(admin, body);
   }
   @Patch(':id')
-  @UseGuards(AdminGuard)
+  @RequireRole('office')
   update(
     @Param('id', idPipe) id: string,
     @Actor() admin: Admin,
@@ -44,7 +51,7 @@ export class PropertiesController {
     return this.service.update(id, admin, body);
   }
   @Delete(':id')
-  @UseGuards(AdminGuard)
+  @RequireRole('office')
   @HttpCode(204)
   async remove(@Param('id', idPipe) id: string, @Actor() admin: Admin) {
     return this.service.remove(id, admin);

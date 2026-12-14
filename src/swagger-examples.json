@@ -25,8 +25,8 @@
     },
     "request": "/admins/login",
     "body": {
-      "username": "owner",
-      "password": "test-password-123"
+      "username": "seed-owner",
+      "password": "another-test-password"
     },
     "failures": {
       "400": {
@@ -51,47 +51,13 @@
       }
     }
   },
-  "GET /offices": {
-    "responses": {
-      "200": [
-        {
-          "id": "1",
-          "name": "A",
-          "address": null,
-          "whatsapp_number": "12345678"
-        },
-        {
-          "id": "2",
-          "name": "B",
-          "address": null,
-          "whatsapp_number": "23456789"
-        }
-      ],
-      "503": {
-        "message": "Database unavailable. Check connection settings and migrations.",
-        "error": "Service Unavailable",
-        "statusCode": 503
-      }
-    },
-    "request": "/offices",
-    "failures": {
-      "503": {
-        "path": "/offices"
-      }
-    }
-  },
-  "GET /": {
-    "responses": {
-      "200": "Hello World!"
-    },
-    "request": "/"
-  },
   "GET /admins/me": {
     "responses": {
       "200": {
         "id": "1",
-        "office_id": "1",
-        "username": "owner"
+        "office_id": null,
+        "username": "seed-owner",
+        "role": "platform"
       },
       "401": {
         "message": "Unauthorized",
@@ -113,12 +79,331 @@
       }
     }
   },
-  "PATCH /admins/me": {
+  "POST /offices": {
+    "responses": {
+      "201": {
+        "office": {
+          "id": "1",
+          "name": "A",
+          "address": null,
+          "whatsapp_number": "+963900000001"
+        },
+        "username": "963900000001",
+        "password": "<generated office password>"
+      },
+      "400": {
+        "message": "data.whatsapp_number should match pattern \"^\\+?[0-9]{7,15}$\"",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "403": {
+        "message": "Insufficient permissions",
+        "error": "Forbidden",
+        "statusCode": 403
+      },
+      "409": {
+        "message": "Office phone already in use",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/offices",
+    "body": {
+      "name": "A",
+      "whatsapp_number": "+963900000001"
+    },
+    "failures": {
+      "400": {
+        "path": "/offices",
+        "body": {
+          "name": "Bad",
+          "whatsapp_number": "x"
+        }
+      },
+      "401": {
+        "path": "/offices"
+      },
+      "403": {
+        "path": "/offices",
+        "body": {
+          "name": "forbidden",
+          "whatsapp_number": "123456789"
+        }
+      },
+      "409": {
+        "path": "/offices",
+        "body": {
+          "name": "duplicate",
+          "whatsapp_number": "963900000001"
+        }
+      },
+      "503": {
+        "path": "/offices"
+      }
+    }
+  },
+  "GET /offices": {
+    "responses": {
+      "200": [
+        {
+          "id": "1",
+          "name": "A",
+          "address": null,
+          "whatsapp_number": "+963900000001"
+        },
+        {
+          "id": "2",
+          "name": "B",
+          "address": null,
+          "whatsapp_number": "+963900000002"
+        }
+      ],
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/offices",
+    "failures": {
+      "503": {
+        "path": "/offices"
+      }
+    }
+  },
+  "PATCH /offices/me": {
     "responses": {
       "200": {
         "id": "1",
+        "name": "A",
+        "address": "Damascus",
+        "whatsapp_number": "+963900000001"
+      },
+      "400": {
+        "message": "data.whatsapp_number should match pattern \"^\\+?[0-9]{7,15}$\"",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "403": {
+        "message": "Insufficient permissions",
+        "error": "Forbidden",
+        "statusCode": 403
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/offices/me",
+        "body": {
+          "whatsapp_number": "abc"
+        }
+      },
+      "401": {
+        "path": "/offices/me"
+      },
+      "403": {
+        "path": "/offices/me",
+        "body": {
+          "address": "test"
+        }
+      },
+      "503": {
+        "path": "/offices/me"
+      }
+    },
+    "request": "/offices/me",
+    "body": {
+      "address": "Damascus"
+    }
+  },
+  "POST /areas": {
+    "responses": {
+      "201": {
+        "id": "3",
+        "name": "Centre"
+      },
+      "400": {
+        "message": "data.name should match pattern \"\\S\"",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "403": {
+        "message": "Insufficient permissions",
+        "error": "Forbidden",
+        "statusCode": 403
+      },
+      "409": {
+        "message": "Duplicate value or conflicting reference",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/areas",
+        "body": {
+          "name": ""
+        }
+      },
+      "401": {
+        "path": "/areas",
+        "body": {
+          "name": "Centre"
+        }
+      },
+      "403": {
+        "path": "/areas",
+        "body": {
+          "name": "forbidden"
+        }
+      },
+      "409": {
+        "path": "/areas",
+        "body": {
+          "name": "Central"
+        }
+      },
+      "503": {
+        "path": "/areas"
+      }
+    },
+    "request": "/areas",
+    "body": {
+      "name": "Centre"
+    }
+  },
+  "POST /properties": {
+    "responses": {
+      "201": {
+        "id": "2",
+        "created_by": "4",
+        "area_id": "3",
+        "title": "Garden home",
+        "description": "Sunny",
+        "offer_type": "sale",
+        "property_type": "house",
+        "status": "available",
+        "area_sqm": "75",
+        "room_count": null,
+        "price": "200",
+        "latitude": null,
+        "longitude": null,
+        "published_at": "2026-12-13T08:40:44.206Z",
+        "updated_at": "2026-12-13T08:40:44.206Z",
+        "office_id": "1"
+      },
+      "400": {
+        "message": "data should NOT have additional properties",
+        "error": "Bad Request",
+        "statusCode": 400
+      },
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "403": {
+        "message": "Insufficient permissions",
+        "error": "Forbidden",
+        "statusCode": 403
+      },
+      "409": {
+        "message": "Duplicate value or conflicting reference",
+        "error": "Conflict",
+        "statusCode": 409
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "failures": {
+      "400": {
+        "path": "/properties",
+        "body": {
+          "title": "Garden home",
+          "description": "Sunny",
+          "area_id": "3",
+          "price": 200,
+          "area_sqm": 75,
+          "offer_type": "sale",
+          "property_type": "house",
+          "created_by": "2"
+        }
+      },
+      "401": {
+        "path": "/properties"
+      },
+      "403": {
+        "path": "/properties",
+        "body": {}
+      },
+      "409": {
+        "path": "/properties",
+        "body": {
+          "title": "Garden home",
+          "description": "Sunny",
+          "area_id": "999",
+          "price": 200,
+          "area_sqm": 75,
+          "offer_type": "sale",
+          "property_type": "house"
+        }
+      },
+      "503": {
+        "path": "/properties"
+      }
+    },
+    "request": "/properties",
+    "body": {
+      "title": "Garden home",
+      "description": "Sunny",
+      "area_id": "3",
+      "price": 200,
+      "area_sqm": 75,
+      "offer_type": "sale",
+      "property_type": "house"
+    }
+  },
+  "GET /": {
+    "responses": {
+      "200": "Hello World!"
+    },
+    "request": "/"
+  },
+  "PATCH /admins/me": {
+    "responses": {
+      "200": {
+        "id": "4",
         "office_id": "1",
-        "username": "owner1"
+        "username": "owner1",
+        "role": "office"
       },
       "400": {
         "message": [
@@ -219,7 +504,7 @@
         "id": "1",
         "name": "A",
         "address": "Damascus",
-        "whatsapp_number": "12345678"
+        "whatsapp_number": "+963900000001"
       },
       "404": {
         "message": "Not Found",
@@ -241,106 +526,10 @@
     },
     "request": "/offices/1"
   },
-  "PATCH /offices/me": {
-    "responses": {
-      "200": {
-        "id": "1",
-        "name": "A",
-        "address": "Damascus",
-        "whatsapp_number": "12345678"
-      },
-      "400": {
-        "message": "data.whatsapp_number should match pattern \"^\\+?[0-9]{7,15}$\"",
-        "error": "Bad Request",
-        "statusCode": 400
-      },
-      "401": {
-        "message": "Unauthorized",
-        "statusCode": 401
-      },
-      "503": {
-        "message": "Database unavailable. Check connection settings and migrations.",
-        "error": "Service Unavailable",
-        "statusCode": 503
-      }
-    },
-    "failures": {
-      "400": {
-        "path": "/offices/me",
-        "body": {
-          "whatsapp_number": "abc"
-        }
-      },
-      "401": {
-        "path": "/offices/me"
-      },
-      "503": {
-        "path": "/offices/me"
-      }
-    },
-    "request": "/offices/me",
-    "body": {
-      "address": "Damascus"
-    }
-  },
-  "POST /areas": {
-    "responses": {
-      "201": {
-        "id": "1",
-        "name": "Centre"
-      },
-      "400": {
-        "message": "data.name should match pattern \"\\S\"",
-        "error": "Bad Request",
-        "statusCode": 400
-      },
-      "401": {
-        "message": "Unauthorized",
-        "statusCode": 401
-      },
-      "409": {
-        "message": "Duplicate value or conflicting reference",
-        "error": "Conflict",
-        "statusCode": 409
-      },
-      "503": {
-        "message": "Database unavailable. Check connection settings and migrations.",
-        "error": "Service Unavailable",
-        "statusCode": 503
-      }
-    },
-    "failures": {
-      "400": {
-        "path": "/areas",
-        "body": {
-          "name": ""
-        }
-      },
-      "401": {
-        "path": "/areas",
-        "body": {
-          "name": "Centre"
-        }
-      },
-      "409": {
-        "path": "/areas",
-        "body": {
-          "name": "Central"
-        }
-      },
-      "503": {
-        "path": "/areas"
-      }
-    },
-    "request": "/areas",
-    "body": {
-      "name": "Centre"
-    }
-  },
   "PATCH /areas/{id}": {
     "responses": {
       "200": {
-        "id": "1",
+        "id": "3",
         "name": "Central"
       },
       "400": {
@@ -367,13 +556,13 @@
         "statusCode": 503
       }
     },
-    "request": "/areas/1",
+    "request": "/areas/3",
     "body": {
       "name": "Central"
     },
     "failures": {
       "400": {
-        "path": "/areas/1",
+        "path": "/areas/3",
         "body": {}
       },
       "401": {
@@ -386,7 +575,7 @@
         }
       },
       "409": {
-        "path": "/areas/1",
+        "path": "/areas/3",
         "body": {
           "name": "Other region"
         }
@@ -426,21 +615,21 @@
         "path": "/areas/999"
       },
       "409": {
-        "path": "/areas/1"
+        "path": "/areas/3"
       },
       "503": {
         "path": "/areas/1"
       }
     },
-    "request": "/areas/1"
+    "request": "/areas/3"
   },
   "GET /properties": {
     "responses": {
       "200": [
         {
           "id": "2",
-          "created_by": "1",
-          "area_id": "1",
+          "created_by": "4",
+          "area_id": "3",
           "title": "Garden home",
           "description": "Sunny",
           "offer_type": "sale",
@@ -451,8 +640,9 @@
           "price": "200",
           "latitude": null,
           "longitude": null,
-          "published_at": "2026-12-13T07:23:50.684Z",
-          "updated_at": "2026-12-13T07:23:50.684Z",
+          "published_at": "2026-12-13T08:40:44.206Z",
+          "updated_at": "2026-12-13T08:40:44.206Z",
+          "office_id": "1",
           "area_name": "Central"
         }
       ],
@@ -475,17 +665,17 @@
         "path": "/properties"
       }
     },
-    "request": "/properties?q=garden&min_price=100&max_price=201&area_id=1"
+    "request": "/properties?q=garden&min_price=100&max_price=201&area_id=3"
   },
   "GET /areas": {
     "responses": {
       "200": [
         {
-          "id": "1",
+          "id": "3",
           "name": "Central"
         },
         {
-          "id": "3",
+          "id": "5",
           "name": "Other region"
         }
       ],
@@ -502,38 +692,67 @@
       }
     }
   },
-  "POST /properties": {
+  "GET /properties/mine": {
     "responses": {
-      "201": {
-        "id": "2",
-        "created_by": "1",
-        "area_id": "1",
-        "title": "Garden home",
-        "description": "Sunny",
-        "offer_type": "sale",
-        "property_type": "house",
-        "status": "available",
-        "area_sqm": "75",
-        "room_count": null,
-        "price": "200",
-        "latitude": null,
-        "longitude": null,
-        "published_at": "2026-12-13T07:23:50.684Z",
-        "updated_at": "2026-12-13T07:23:50.684Z"
-      },
-      "400": {
-        "message": "data should NOT have additional properties",
-        "error": "Bad Request",
-        "statusCode": 400
-      },
+      "200": [
+        {
+          "id": "2",
+          "created_by": "4",
+          "area_id": "3",
+          "title": "Garden home",
+          "description": "Sunny",
+          "offer_type": "sale",
+          "property_type": "house",
+          "status": "available",
+          "area_sqm": "75",
+          "room_count": null,
+          "price": "200",
+          "latitude": null,
+          "longitude": null,
+          "published_at": "2026-12-13T08:40:44.206Z",
+          "updated_at": "2026-12-13T08:40:44.206Z",
+          "office_id": "1",
+          "area_name": "Central"
+        }
+      ],
       "401": {
         "message": "Unauthorized",
         "statusCode": 401
       },
-      "409": {
-        "message": "Duplicate value or conflicting reference",
-        "error": "Conflict",
-        "statusCode": 409
+      "403": {
+        "message": "Insufficient permissions",
+        "error": "Forbidden",
+        "statusCode": 403
+      },
+      "503": {
+        "message": "Database unavailable. Check connection settings and migrations.",
+        "error": "Service Unavailable",
+        "statusCode": 503
+      }
+    },
+    "request": "/properties/mine?office_id=2",
+    "failures": {
+      "401": {
+        "path": "/properties/mine"
+      },
+      "403": {
+        "path": "/properties/mine"
+      },
+      "503": {
+        "path": "/properties/mine"
+      }
+    }
+  },
+  "DELETE /properties/{id}": {
+    "responses": {
+      "204": "",
+      "401": {
+        "message": "Unauthorized",
+        "statusCode": 401
+      },
+      "404": {
+        "message": "Not Found",
+        "statusCode": 404
       },
       "503": {
         "message": "Database unavailable. Check connection settings and migrations.",
@@ -542,55 +761,24 @@
       }
     },
     "failures": {
-      "400": {
-        "path": "/properties",
-        "body": {
-          "title": "Garden home",
-          "description": "Sunny",
-          "area_id": "1",
-          "price": 200,
-          "area_sqm": 75,
-          "offer_type": "sale",
-          "property_type": "house",
-          "created_by": "2"
-        }
-      },
       "401": {
-        "path": "/properties"
+        "path": "/properties/1"
       },
-      "409": {
-        "path": "/properties",
-        "body": {
-          "title": "Garden home",
-          "description": "Sunny",
-          "area_id": "999",
-          "price": 200,
-          "area_sqm": 75,
-          "offer_type": "sale",
-          "property_type": "house"
-        }
+      "404": {
+        "path": "/properties/2"
       },
       "503": {
-        "path": "/properties"
+        "path": "/properties/1"
       }
     },
-    "request": "/properties",
-    "body": {
-      "title": "Garden home",
-      "description": "Sunny",
-      "area_id": "1",
-      "price": 200,
-      "area_sqm": 75,
-      "offer_type": "sale",
-      "property_type": "house"
-    }
+    "request": "/properties/3"
   },
   "PATCH /properties/{id}": {
     "responses": {
       "200": {
         "id": "2",
-        "created_by": "1",
-        "area_id": "1",
+        "created_by": "4",
+        "area_id": "3",
         "title": "Garden home",
         "description": "Sunny",
         "offer_type": "sale",
@@ -601,8 +789,9 @@
         "price": "200",
         "latitude": null,
         "longitude": null,
-        "published_at": "2026-12-13T07:23:50.684Z",
-        "updated_at": "2026-12-13T07:23:51.071Z"
+        "published_at": "2026-12-13T08:40:44.206Z",
+        "updated_at": "2026-12-13T08:40:44.717Z",
+        "office_id": "1"
       },
       "400": {
         "message": "data should NOT have fewer than 1 properties",
@@ -710,9 +899,9 @@
         {
           "id": "1",
           "property_id": "2",
-          "storage_path": "2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png",
+          "storage_path": "2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png",
           "sort_order": 2,
-          "url": "http://127.0.0.1:55426/storage/v1/object/public/property-images/2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png"
+          "url": "http://127.0.0.1:56985/storage/v1/object/public/property-images/2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png"
         }
       ],
       "404": {
@@ -739,8 +928,8 @@
     "responses": {
       "200": {
         "id": "2",
-        "created_by": "1",
-        "area_id": "1",
+        "created_by": "4",
+        "area_id": "3",
         "title": "Garden home",
         "description": "Sunny",
         "offer_type": "sale",
@@ -751,11 +940,12 @@
         "price": "200",
         "latitude": null,
         "longitude": null,
-        "published_at": "2026-12-13T07:23:50.684Z",
-        "updated_at": "2026-12-13T07:23:51.071Z",
+        "published_at": "2026-12-13T08:40:44.206Z",
+        "updated_at": "2026-12-13T08:40:44.717Z",
+        "office_id": "1",
         "area_name": "Central",
         "office_name": "A",
-        "whatsapp_number": "12345678"
+        "whatsapp_number": "+963900000001"
       },
       "404": {
         "message": "Not Found",
@@ -782,9 +972,9 @@
       "201": {
         "id": "1",
         "property_id": "2",
-        "storage_path": "2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png",
+        "storage_path": "2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png",
         "sort_order": 0,
-        "url": "http://127.0.0.1:55426/storage/v1/object/public/property-images/2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png"
+        "url": "http://127.0.0.1:56985/storage/v1/object/public/property-images/2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png"
       },
       "400": {
         "message": "Image file required",
@@ -857,7 +1047,7 @@
       "200": {
         "id": "1",
         "property_id": "2",
-        "storage_path": "2/b4e13d86-32e1-4f2a-992e-3221ba6f874f.png",
+        "storage_path": "2/dc360f53-3e96-4e14-8026-fc9fc8423b7a.png",
         "sort_order": 2
       },
       "400": {
@@ -942,35 +1132,5 @@
       }
     },
     "request": "/properties/2/images/2"
-  },
-  "DELETE /properties/{id}": {
-    "responses": {
-      "204": "",
-      "401": {
-        "message": "Unauthorized",
-        "statusCode": 401
-      },
-      "404": {
-        "message": "Not Found",
-        "statusCode": 404
-      },
-      "503": {
-        "message": "Database unavailable. Check connection settings and migrations.",
-        "error": "Service Unavailable",
-        "statusCode": 503
-      }
-    },
-    "request": "/properties/2",
-    "failures": {
-      "401": {
-        "path": "/properties/1"
-      },
-      "404": {
-        "path": "/properties/2"
-      },
-      "503": {
-        "path": "/properties/1"
-      }
-    }
   }
 }

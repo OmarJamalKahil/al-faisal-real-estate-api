@@ -1,5 +1,13 @@
-import { Body, Controller, Get, Param, Patch, UseGuards } from '@nestjs/common';
-import { AdminGuard } from '../admins/admin.guard';
+import {
+  Header,
+  Post,
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+} from '@nestjs/common';
+import { RequireRole } from '../admins/admin.guard';
 import type { Admin } from '../admins/admins.service';
 import { Actor } from '../admins/actor.decorator';
 import { Contract, idPipe, schemas } from '../common/contracts';
@@ -7,6 +15,18 @@ import { OfficesService } from './offices.service';
 @Controller('offices')
 export class OfficesController {
   constructor(private readonly service: OfficesService) {}
+  @Post()
+  @RequireRole('platform')
+  @Header('Cache-Control', 'no-store')
+  create(
+    @Body(new Contract(schemas.NewOffice))
+    body: {
+      name: string;
+      whatsapp_number: string;
+    },
+  ) {
+    return this.service.provision(body.name, body.whatsapp_number);
+  }
   @Get() list() {
     return this.service.list();
   }
@@ -14,7 +34,7 @@ export class OfficesController {
     return this.service.get(id);
   }
   @Patch('me')
-  @UseGuards(AdminGuard)
+  @RequireRole('office')
   update(
     @Actor() admin: Admin,
     @Body(new Contract(schemas.Office)) body: Record<string, unknown>,

@@ -5,7 +5,7 @@ export async function seedOnce() {
   const pool = databasePool();
   try {
     const result = await pool.query(
-      "SELECT 1 FROM seed_history WHERE name = 'initial-office-v1'",
+      "SELECT 1 FROM seed_history WHERE name = 'platform-admin-v1'",
     );
     if (result.rowCount) return 'Initialization already complete';
   } finally {

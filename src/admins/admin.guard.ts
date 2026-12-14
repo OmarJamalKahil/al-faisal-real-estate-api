@@ -1,4 +1,12 @@
-import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import {
+  applyDecorators,
+  CanActivate,
+  ExecutionContext,
+  ForbiddenException,
+  Injectable,
+  SetMetadata,
+  UseGuards,
+} from '@nestjs/common';
 import type { Request } from 'express';
 import { AdminsService } from './admins.service';
 import type { Admin } from './admins.service';
@@ -12,6 +20,17 @@ export class AdminGuard implements CanActivate {
     request.admin = await this.admins.authenticate(
       request.headers.authorization,
     );
+    const role =
+      Reflect.getMetadata('requiredRole', context.getHandler()) ??
+      Reflect.getMetadata('requiredRole', context.getClass());
+    if (role && role !== request.admin.role)
+      throw new ForbiddenException('Insufficient permissions');
     return true;
   }
+}
+export function RequireRole(role: Admin['role']) {
+  return applyDecorators(
+    SetMetadata('requiredRole', role),
+    UseGuards(AdminGuard),
+  );
 }
